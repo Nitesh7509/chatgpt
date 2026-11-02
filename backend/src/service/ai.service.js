@@ -20,5 +20,16 @@ async function generateResponse(content) {
     return response.text;
   }
 }
+async function generatevector(content){
+     const responsevector = await ai.models.embedContent({
+         model: 'gemini-embedding-2',
+        contents:content,
+        config:{
+          outputDimensionality:768
+        }
+    });
 
-module.exports = { generateResponse };
+    return responsevector.embeddings[0].values
+}
+
+module.exports = { generateResponse , generatevector };

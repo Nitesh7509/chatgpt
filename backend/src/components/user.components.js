@@ -18,7 +18,7 @@ const register = async (req, res) => {
     password: hashpassword,
     name,
   });
-  const token = jwt.sign({ id: user._id }, process.env.JWT_SCERET, {
+  const token = jwt.sign({ id: users._id }, process.env.JWT_SCERET, {
     expiresIn: "2d",
   });
   res.cookie("token", token, {

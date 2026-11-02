@@ -1,25 +1,35 @@
 const { Pinecone } = require("@pinecone-database/pinecone");
+
 const pc = new Pinecone({
-    apiKey: process.env.PINCODE_API_KEY,
+  apiKey: process.env.PINECONE_API_KEY,
 });
 
-const chatgptindex = pc.Index("chat-gpt");
+const chatgptindex = pc.index("chat-gpt");
+
 async function createmomery({ vector, metadata, messageid }) {
-    await chatgptindex.upsert({
-        id: messageid,
+  await chatgptindex.upsert({
+    records: [
+      {
+        id: String(messageid),
         values: vector,
-        metadata
-    })
+        metadata: metadata || {},
+      },
+    ],
+  });
 }
+
 async function querymomery({ vector, limit = 5, metadata }) {
+  const data = await chatgptindex.query({
+    vector,
+    topK: limit,
+    ...(metadata ? { filter: metadata } : {}),
+    includeMetadata: true,
+  });
 
-    const data = await chatgptindex.query({
-        vector: vector,
-        topK: limit,
-        filter: metadata ? { metadata } : undefined,
-        includeMetadata: true,
-    });
-    return data.matches
-  }
+  return data.matches;
+}
 
-module.exports = {createmomery,querymomery};
+module.exports = {
+  createmomery,
+  querymomery,
+};
