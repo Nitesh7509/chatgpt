@@ -1,13 +1,15 @@
-// API client for Brain Bot Backend
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+/* global __API_TIMEOUT__ */
+// API client for Brain Bot Backend (uses relative paths via Vite dev proxy / same origin)
+export const API_BASE_URL = '';
 
-const parsedTimeout = Number(import.meta.env.VITE_API_TIMEOUT);
-const DEFAULT_TIMEOUT_MS = Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 15000;
+const DEFAULT_TIMEOUT_MS =
+  typeof __API_TIMEOUT__ !== 'undefined' && Number(__API_TIMEOUT__) > 0
+    ? Number(__API_TIMEOUT__)
+    : 15000;
 
 export const getApiDisplayUrl = () => {
-  if (API_BASE_URL) return API_BASE_URL;
   if (typeof window !== 'undefined') return `${window.location.origin} (proxy)`;
-  return 'http://localhost:3000';
+  return 'Same-origin proxy';
 };
 
 const buildApiUrl = (endpoint) => {
@@ -49,7 +51,7 @@ function getFriendlyStatusMessage(status, serverMessage) {
     case 502:
     case 503:
     case 504:
-      return `Backend server at ${API_BASE_URL || 'http://localhost:3000'} is unreachable. Please verify it is running.`;
+      return 'Backend server is unreachable. Please verify the backend server is running.';
     default:
       return status >= 500
         ? 'An unexpected server error occurred. Please try again later.'
@@ -90,7 +92,7 @@ export async function apiRequest(endpoint, options = {}) {
     credentials: 'include',
   };
 
-  const unreachableMsg = `Unable to connect to backend server (${API_BASE_URL || 'http://localhost:3000'}). Please verify the backend is running.`;
+  const unreachableMsg = 'Unable to connect to backend server. Please verify the backend server is running.';
 
   try {
     const response = await fetch(url, config);
