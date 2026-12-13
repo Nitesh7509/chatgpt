@@ -1,16 +1,48 @@
-# React + Vite
+# ⚡ Brain Bot — Modern AI Chat Interface (UI / UX)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A modern, responsive, real-time conversational AI UI built with **React 19**, **Vite**, **Socket.IO Client**, and **Marked**. Designed to seamlessly interface with the Express backend, Socket.IO server, BrainBot AI, and Pinecone vector database without touching backend code.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🎨 UI & UX Features
 
-## React Compiler
+- **Obsidian Dark & Clean Light Themes**: Custom CSS design system with smooth theme transitions and persistent user preference.
+- **Collapsible Responsive Sidebar**:
+  - New Chat with keyboard shortcut (`⌘N` / `Ctrl+N`).
+  - Search conversations filter.
+  - Grouped history (Today, Yesterday, Previous 7 Days, Older).
+  - Inline conversation renaming and deletion.
+  - Live Socket.IO connection status indicator (Connected / Error / Standby).
+  - User profile drawer with Sign In / Register and Sign Out actions.
+- **Main Chat Workspace**:
+  - **Hero Welcome Screen**: Featured suggestion cards with one-click prompt population.
+  - **Message Stream**: Clear distinction between user questions and AI responses with timestamp, sender badge, and copy button.
+  - **Full Markdown Rendering**: Formats headings, tables, blockquotes, lists, and code blocks with syntax styling.
+  - **Animated Thinking Indicator**: Real-time pulsing feedback while BrainBot AI and Pinecone synthesize responses.
+  - **Export to Markdown**: Download the entire conversation thread as a formatted `.md` document.
+  - **Speech-to-Text Dictation**: Voice input using the browser's Web Speech API.
+  - **Auto-expanding Input**: Clean textarea with `Enter` to send and `Shift + Enter` for new lines.
+- **Authentication & Guest Mode**:
+  - Sleek modal supporting both Sign In (`/user/login`) and Account Creation (`/user/register`).
+  - Zero-barrier **Guest / Demo Mode** allowing full UI exploration even before backend is booted.
+- **Vite Reverse Proxy**: Automatically proxies `/user`, `/chat`, and `/socket.io` to `http://localhost:3000` to prevent CORS issues and preserve HTTP-only authentication cookies.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the Oxlint configuration
+## 🚀 How to Run the Frontend
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+1. Open your terminal in the `frontend` folder:
+   ```bash
+   cd frontend
+   npm install
+   ```
+
+2. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+3. Open your browser at:
+   ```
+   http://localhost:5173
+   ```

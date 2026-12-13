@@ -63,11 +63,38 @@ const login = async (req, res) => {
   });
 };
 const profile = async (req, res) => {
-  res.status(200).json({
-    message: "Hello",
-    user: req.user
+  try {
+    const user = await userModel.findById(req.user.id).select("-password");
+    if (!user) {
+      return res.status(401).json({
+        message: "User not found",
+      });
+    }
+    res.status(200).json({
+      message: "Hello",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch profile",
+    });
+  }
+};
+
+const logout = (req, res) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+  return res.status(200).json({
+    message: "user is logout",
   });
 };
 
-
-module.exports = { register, login, profile };
+module.exports = { register, login, profile, logout };
