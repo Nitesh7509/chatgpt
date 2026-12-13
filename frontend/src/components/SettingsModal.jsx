@@ -3,6 +3,7 @@ import { X, Moon, Sun, Volume2, VolumeX, Server, Database, Trash2, CheckCircle2 
 import { useChat } from '../context/ChatContext';
 import { useAuth } from '../context/AuthContext';
 import { clearUserStorage } from '../utils/storage';
+import { getApiDisplayUrl } from '../utils/api';
 
 export const SettingsModal = ({
   isOpen,
@@ -99,7 +100,7 @@ export const SettingsModal = ({
                 <Server size={16} className="text-cyan-400" />
                 <span className="text-sm font-medium">Backend Server</span>
               </div>
-              <span className="text-xs font-mono text-zinc-400">http://localhost:3000</span>
+              <span className="text-xs font-mono text-zinc-400">{getApiDisplayUrl()}</span>
             </div>
 
             <div className="status-row">

@@ -1,6 +1,19 @@
 // API client for Brain Bot Backend
-const BASE_URL = ''; // Relative path leverages Vite dev proxy or same origin
-const DEFAULT_TIMEOUT_MS = 15000;
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+const parsedTimeout = Number(import.meta.env.VITE_API_TIMEOUT);
+const DEFAULT_TIMEOUT_MS = Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 15000;
+
+export const getApiDisplayUrl = () => {
+  if (API_BASE_URL) return API_BASE_URL;
+  if (typeof window !== 'undefined') return `${window.location.origin} (proxy)`;
+  return 'http://localhost:3000';
+};
+
+const buildApiUrl = (endpoint) => {
+  const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  return `${API_BASE_URL}${normalizedEndpoint}`;
+};
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = 'UNKNOWN_ERROR', data = null, isNetworkError = false, isTimeout = false } = {}) {
@@ -36,7 +49,7 @@ function getFriendlyStatusMessage(status, serverMessage) {
     case 502:
     case 503:
     case 504:
-      return 'Backend server is unreachable. Please verify the backend is running on port 3000.';
+      return `Backend server at ${API_BASE_URL || 'http://localhost:3000'} is unreachable. Please verify it is running.`;
     default:
       return status >= 500
         ? 'An unexpected server error occurred. Please try again later.'
@@ -52,7 +65,7 @@ export async function apiRequest(endpoint, options = {}) {
     });
   }
 
-  const url = `${BASE_URL}${endpoint}`;
+  const url = buildApiUrl(endpoint);
   const { timeout = DEFAULT_TIMEOUT_MS, signal: externalSignal, headers, ...restOptions } = options;
 
   const controller = new AbortController();
@@ -77,6 +90,8 @@ export async function apiRequest(endpoint, options = {}) {
     credentials: 'include',
   };
 
+  const unreachableMsg = `Unable to connect to backend server (${API_BASE_URL || 'http://localhost:3000'}). Please verify the backend is running.`;
+
   try {
     const response = await fetch(url, config);
     const contentType = response.headers.get('content-type') || '';
@@ -92,10 +107,11 @@ export async function apiRequest(endpoint, options = {}) {
       const text = await response.text().catch(() => '');
       // Vite proxy often returns plain text/HTML 500 when backend ECONNREFUSED occurs
       if (response.status >= 500 && (!text || text.includes('ECONNREFUSED') || text.includes('proxy'))) {
-        throw new ApiError(
-          'Unable to connect to backend server. Please verify the backend is running on port 3000.',
-          { status: response.status, code: 'BACKEND_UNREACHABLE', isNetworkError: true }
-        );
+        throw new ApiError(unreachableMsg, {
+          status: response.status,
+          code: 'BACKEND_UNREACHABLE',
+          isNetworkError: true,
+        });
       }
       data = text ? { message: text.slice(0, 200) } : null;
     }
@@ -123,10 +139,10 @@ export async function apiRequest(endpoint, options = {}) {
       });
     }
     if (err.name === 'TypeError') {
-      throw new ApiError(
-        'Unable to connect to backend server. Please verify the backend is running on port 3000.',
-        { code: 'NETWORK_ERROR', isNetworkError: true }
-      );
+      throw new ApiError(unreachableMsg, {
+        code: 'NETWORK_ERROR',
+        isNetworkError: true,
+      });
     }
     throw new ApiError(err.message || 'An unexpected error occurred.', { code: 'UNKNOWN_ERROR' });
   } finally {
@@ -152,7 +168,7 @@ export const loginUser = ({ email, password }) => {
 export const fetchUserProfile = () => {
   return apiRequest('/user/profile', {
     method: 'GET',
-    timeout: 8000,
+    timeout: Math.min(DEFAULT_TIMEOUT_MS, 8000),
   });
 };
 

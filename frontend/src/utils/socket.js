@@ -1,11 +1,14 @@
 import { io } from 'socket.io-client';
 
+export const SOCKET_BASE_URL =
+  (import.meta.env.VITE_SOCKET_URL || import.meta.env.VITE_API_URL || '').replace(/\/+$/, '') || '/';
+
 let socketInstance = null;
 
 export const getSocket = () => {
   if (!socketInstance) {
-    // When using Vite proxy, connecting to origin '/' forwards /socket.io to backend
-    socketInstance = io('/', {
+    // Uses VITE_SOCKET_URL / VITE_API_URL from .env, or '/' for Vite dev proxy
+    socketInstance = io(SOCKET_BASE_URL, {
       withCredentials: true,
       autoConnect: false,
       reconnectionAttempts: 5,
@@ -53,6 +56,7 @@ export const resetSocket = () => {
 
 export const getFriendlySocketError = (err) => {
   const raw = (err?.message || String(err || '')).toLowerCase();
+  const targetLabel = SOCKET_BASE_URL === '/' ? 'http://localhost:3000' : SOCKET_BASE_URL;
 
   if (
     raw.includes('token') ||
@@ -75,7 +79,7 @@ export const getFriendlySocketError = (err) => {
 
   if (raw.includes('websocket') || raw.includes('xhr poll') || raw.includes('transport') || raw.includes('econnrefused')) {
     return {
-      message: 'Cannot reach the chat server. Ensure the backend is running on port 3000.',
+      message: `Cannot reach the chat server at ${targetLabel}. Ensure the backend is running.`,
       isAuthError: false,
     };
   }

@@ -6,8 +6,18 @@ const messagemodel = require("../models/messagemodel");
 const { generateResponse, generatevector } = require("../service/ai.service");
 const { createmomery, querymomery } = require("../service/vector.service");
 
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173,http://127.0.0.1:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const connectedserver = (httpserver) => {
-  const io = new Server(httpserver, {});
+  const io = new Server(httpserver, {
+    cors: {
+      origin: allowedOrigins,
+      credentials: true,
+    },
+  });
 
   io.use(async (socket, next) => {
     const cookies = cookie.parseCookie(socket.handshake.headers?.cookie || "");

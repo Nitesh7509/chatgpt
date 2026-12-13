@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
-import { createChatOnServer } from '../utils/api';
+import { createChatOnServer, getApiDisplayUrl } from '../utils/api';
 import {
   getSocket,
   connectSocket,
@@ -514,7 +514,7 @@ export const ChatProvider = ({ children }) => {
       setTimeout(() => {
         const disconnectedReason =
           socketError ||
-          'Cannot reach Socket.IO server at http://localhost:3000. Please ensure your backend is running and you are signed in.';
+          `Cannot reach Socket.IO server at ${getApiDisplayUrl()}. Please ensure your backend is running and you are signed in.`;
         appendErrorMessage(currentChatId, disconnectedReason, trimmedContent);
         setIsGenerating(false);
         showError('Unable to send message: chat server is disconnected.', {
