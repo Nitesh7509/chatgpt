@@ -1,6 +1,10 @@
-/* global __API_TIMEOUT__ */
-// API client for Brain Bot Backend (uses relative paths via Vite dev proxy / same origin)
-export const API_BASE_URL = '';
+/* global __API_TIMEOUT__, __PROD_API_URL__ */
+// API client for Brain Bot Backend
+// Uses VITE_API_URL in production (e.g. Vercel) or relative paths via Vite dev proxy locally
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  (typeof __PROD_API_URL__ !== 'undefined' ? __PROD_API_URL__ : '')
+).replace(/\/+$/, '');
 
 const DEFAULT_TIMEOUT_MS =
   typeof __API_TIMEOUT__ !== 'undefined' && Number(__API_TIMEOUT__) > 0
@@ -8,6 +12,7 @@ const DEFAULT_TIMEOUT_MS =
     : 15000;
 
 export const getApiDisplayUrl = () => {
+  if (API_BASE_URL) return API_BASE_URL;
   if (typeof window !== 'undefined') return `${window.location.origin} (proxy)`;
   return 'Same-origin proxy';
 };
@@ -32,7 +37,11 @@ export class ApiError extends Error {
 
 function getFriendlyStatusMessage(status, serverMessage) {
   if (serverMessage && typeof serverMessage === 'string' && serverMessage.trim()) {
-    return serverMessage.trim();
+    const trimmed = serverMessage.trim();
+    if (status === 404 && !API_BASE_URL && import.meta.env.PROD && trimmed.includes('NOT_FOUND')) {
+      return 'Backend API URL is not configured. Set VITE_API_URL to your deployed backend server URL and redeploy.';
+    }
+    return trimmed;
   }
 
   switch (status) {
@@ -43,6 +52,9 @@ function getFriendlyStatusMessage(status, serverMessage) {
     case 403:
       return 'You do not have permission to perform this action.';
     case 404:
+      if (!API_BASE_URL && import.meta.env.PROD) {
+        return 'Backend API URL is not configured. Set VITE_API_URL to your deployed backend server URL and redeploy.';
+      }
       return 'The requested resource was not found.';
     case 409:
       return 'This resource already exists.';
@@ -92,7 +104,9 @@ export async function apiRequest(endpoint, options = {}) {
     credentials: 'include',
   };
 
-  const unreachableMsg = 'Unable to connect to backend server. Please verify the backend server is running.';
+  const unreachableMsg = API_BASE_URL
+    ? `Unable to connect to backend server at ${API_BASE_URL}. Please verify it is running.`
+    : 'Unable to connect to backend server. Please verify the backend server is running.';
 
   try {
     const response = await fetch(url, config);

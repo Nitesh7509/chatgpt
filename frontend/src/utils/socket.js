@@ -1,12 +1,18 @@
+/* global __PROD_SOCKET_URL__ */
 import { io } from 'socket.io-client';
 
-export const SOCKET_BASE_URL = '/';
+export const SOCKET_BASE_URL =
+  (
+    import.meta.env.VITE_SOCKET_URL ||
+    import.meta.env.VITE_API_URL ||
+    (typeof __PROD_SOCKET_URL__ !== 'undefined' ? __PROD_SOCKET_URL__ : '')
+  ).replace(/\/+$/, '') || '/';
 
 let socketInstance = null;
 
 export const getSocket = () => {
   if (!socketInstance) {
-    // Connects via same-origin '/' so Vite dev proxy forwards /socket.io privately using .env SOCKET_URL
+    // Uses production backend URL when deployed, or '/' for same-origin Vite dev proxy
     socketInstance = io(SOCKET_BASE_URL, {
       withCredentials: true,
       autoConnect: false,

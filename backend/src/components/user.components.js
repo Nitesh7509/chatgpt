@@ -2,6 +2,16 @@ const userModel = require(".././models/usermodel");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+const getCookieOptions = () => {
+  const isProduction = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+  };
+};
+
 const register = async (req, res) => {
   const { email, name, password } = req.body;
   const user = await userModel.findOne({
@@ -22,10 +32,8 @@ const register = async (req, res) => {
     expiresIn: "2d",
   });
   res.cookie("token", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 2 * 24 * 60 * 60 * 1000
+    ...getCookieOptions(),
+    maxAge: 2 * 24 * 60 * 60 * 1000,
   });
   res.status(201).send({
     message: "user is register",
@@ -52,10 +60,8 @@ const login = async (req, res) => {
     expiresIn: "2d",
   });
   res.cookie("token", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 2 * 24 * 60 * 60 * 1000
+    ...getCookieOptions(),
+    maxAge: 2 * 24 * 60 * 60 * 1000,
   });
   res.status(201).send({
     message: "user is login",
@@ -86,12 +92,7 @@ const profile = async (req, res) => {
 };
 
 const logout = (req, res) => {
-  res.clearCookie("token", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  });
+  res.clearCookie("token", getCookieOptions());
   return res.status(200).json({
     message: "user is logout",
   });
