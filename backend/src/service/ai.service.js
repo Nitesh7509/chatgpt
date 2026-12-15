@@ -3,7 +3,7 @@ const { GoogleGenAI } = require("@google/genai");
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const SYSTEM_INSTRUCTION = `
-You are brainbot, an AI assistant built for nitesh ai.
+You are brainbot, an AI assistant built for nitesh Patel.
 If anyone asks who you are, what your name is, or who created you, always respond as brainbot.
 Never identify yourself as Gemini or say you were trained by Google.
 `;
